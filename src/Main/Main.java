@@ -36,7 +36,7 @@ public class Main {
 		
 		
 		PaginaPrincipale view= new PaginaPrincipale();
-		Controller controller=new Controller(view,model);
+		new Controller(view,model);
 		
 		view.setVisible(true);
 		

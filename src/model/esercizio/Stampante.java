@@ -47,56 +47,74 @@ public class Stampante {
 	public double quantoInchiostro(Color col) {
 		return vettoreCartucce[col.ordinal()].getLivello();
 	}
-	public void stampaImmagineVettoriale() {
-		for(int i=0;i<numeroImmaginiVettorialiAttuale;i++) {
+	public synchronized void stampaImmagineVettoriale() {
+		if(numeroImmaginiVettorialiAttuale>0) {
 			// solo se sono sufficienti tutti e 3 i colori stampo altrimenti no
+			try {
+	            // Simula 30 secondi di stampa (fuori dal synchronized per permettere
+	            // alla GUI di chiamare passaCartucce() DURANTE la stampa!)
+	            Thread.sleep(30000);
+	        } catch (InterruptedException e) {
+	            Thread.currentThread().interrupt();
+	            return;
+	        }
 			boolean flag= true;
 			for(Color c : Color.values()) {
-				if(vettoreCartucce[c.ordinal()].getLivello()<vettoreImmaginiVettoriali[i].utilizzoColorePrimario(c)){
+				if(vettoreCartucce[c.ordinal()].getLivello()<vettoreImmaginiVettoriali[numeroImmaginiVettorialiAttuale-1].utilizzoColorePrimario(c)){
 					flag=false;
 					break;
 				}
 			}
 			if(flag) {
 				for(Color c: Color.values()) {
-					vettoreCartucce[c.ordinal()].setLivello(vettoreCartucce[c.ordinal()].getLivello() - vettoreImmaginiVettoriali[i].utilizzoColorePrimario(c));
+					vettoreCartucce[c.ordinal()].setLivello(vettoreCartucce[c.ordinal()].getLivello() - vettoreImmaginiVettoriali[numeroImmaginiVettorialiAttuale-1].utilizzoColorePrimario(c));
 				}
+				numeroImmaginiVettorialiAttuale--;
 			}else {
 				System.out.println("Ricaricare il livello delle cartucce");
-				numeroImmaginiVettorialiAttuale=0;
 				return;
 			}
+		}else {
+			System.out.println("Non ci sono immagini Vettoriali all'interno della stampante.\n");
 		}
-		// DOPO AVER STAMPATO (ANCHE SE CI SONO STATE STAMPE FALLIMENTARI) RESETTO IL CONTATORE DELLE IMMAGINI ATTUALI
-		numeroImmaginiVettorialiAttuale=0;
 	}
-	public void stampaImmagineRaster() {
-		for(int i=0;i<numeroImmaginiRasterAttuale;i++) {
+	public synchronized void stampaImmagineRaster() {
+		if(numeroImmaginiRasterAttuale>0) {
+			try {
+	            // Simula 30 secondi di stampa (fuori dal synchronized per permettere
+	            // alla GUI di chiamare passaCartucce() DURANTE la stampa!)
+	            Thread.sleep(60000);
+	        } catch (InterruptedException e) {
+	            Thread.currentThread().interrupt();
+	            return;
+	        }
 			// solo se sono sufficienti tutti e 3 i colori stampo altrimenti no
 			boolean flag= true;
 			for(Color c : Color.values()) {
-				if(vettoreCartucce[c.ordinal()].getLivello()<vettoreImmaginiRaster[i].utilizzoColorePrimario(c)){
+				if(vettoreCartucce[c.ordinal()].getLivello()<vettoreImmaginiRaster[numeroImmaginiRasterAttuale-1].utilizzoColorePrimario(c)){
 					flag=false;
 					break;
 				}
 			}
 			if(flag) {
 				for(Color c: Color.values()) {
-					vettoreCartucce[c.ordinal()].setLivello(vettoreCartucce[c.ordinal()].getLivello() - vettoreImmaginiRaster[i].utilizzoColorePrimario(c));
+					vettoreCartucce[c.ordinal()].setLivello(vettoreCartucce[c.ordinal()].getLivello() - vettoreImmaginiRaster[numeroImmaginiRasterAttuale-1].utilizzoColorePrimario(c));
 				}
+				numeroImmaginiRasterAttuale--;
 			}else {
 				System.out.println("Ricaricare il livello delle cartucce");
-				numeroImmaginiRasterAttuale=0;
 				return;
 			}
+		}else {
+			System.out.println("Non ci sono Immagini Raster dentro la stampante\n.");
 		}
-		// DOPO AVER STAMPATO (ANCHE SE CI SONO STATE STAMPE FALLIMENTARI) RESETTO IL CONTATORE DELLE IMMAGINI ATTUALI
-		numeroImmaginiRasterAttuale=0;
+		
 	}
-	public List<Object []> passaCartucce() {
+	public synchronized  List<Object []> passaCartucce() {
 		ArrayList<Object[]> lista=new ArrayList<Object[]>();
-		Object[] stringa=new Object[2];;
+		
 		for(int i=0;i<3;i++) {
+			Object[] stringa=new Object[2];
 			stringa[0]=vettoreCartucce[i].getColore().name();
 			stringa[1]=vettoreCartucce[i].getLivello();
 			lista.add(stringa);

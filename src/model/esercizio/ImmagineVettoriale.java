@@ -51,7 +51,7 @@ public class ImmagineVettoriale extends Immagine{
 			double utilizzoVerde=utilizzoColorePrimario(Color.GREEN);
 			double utilizzoBlu=utilizzoColorePrimario(Color.BLUE);
 			double totale=utilizzoRosso+ utilizzoVerde+ utilizzoBlu;
-			System.out.printf("[ROSSO]: %.02f %%\n[BLU]: %.02f %%\n[VERDE]: %.02f %%\n",utilizzoRosso/totale*100,utilizzoVerde/totale*100,utilizzoBlu/totale*100);
+			System.out.printf("[ROSSO]: %.02f %%\n[VERDE]: %.02f %%\n[BLU]: %.02f %%\n",utilizzoRosso/totale*100,utilizzoVerde/totale*100,utilizzoBlu/totale*100);
 			
 	}
 	

@@ -17,16 +17,29 @@ public class Controller {
 		this.view.addListenerStampaRaster(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent a) {
-				model.stampaImmagineRaster();
-				view.aggiornaTabella(model.passaCartucce());
+				new Thread(new Runnable() {
+					@Override
+					public void run() {
+						model.stampaImmagineRaster();
+						view.aggiornaTabella(model.passaCartucce());
+					}
+				}).start();
+				
+				
 			}
 		});
 		
 		this.view.addListenerStampaVettoriale(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent a) {
-				model.stampaImmagineVettoriale();
-				view.aggiornaTabella(model.passaCartucce());
+				new Thread(new Runnable() {
+					@Override
+					public void run() {
+						model.stampaImmagineVettoriale();
+						view.aggiornaTabella(model.passaCartucce());
+					}
+				}).start();
+				
 			}
 		});
 	}

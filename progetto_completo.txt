@@ -1,0 +1,864 @@
+===== src/Main/Main.java =====
+package Main;
+
+import Controller.Controller;
+import View.PaginaPrincipale;
+import model.esercizio.ColorRGB;
+import model.esercizio.ImmagineRaster;
+import model.esercizio.ImmagineVettoriale;
+import model.esercizio.Pixel;
+import model.esercizio.Stampante;
+import model.forme.Quadrato;
+
+public class Main {
+	public static void main(String[] args) {
+		Stampante model = new Stampante(5,5,1000,1000,1000);
+		
+		
+		// Creo delle immagini vettoriali e raster e le carico nel model:
+		ImmagineVettoriale immagineVettoriale= new ImmagineVettoriale(3);
+		immagineVettoriale.aggiungiForma(new Quadrato(new ColorRGB(2,3,4),3));
+		
+		Pixel[][] matricePixel= new Pixel[2][2];
+		double areaPixel=2;
+		matricePixel[0][0]=new Pixel(new ColorRGB(2,3,4),areaPixel);
+		matricePixel[0][1]=new Pixel(new ColorRGB(2,3,4),areaPixel);
+		matricePixel[1][0]=new Pixel(new ColorRGB(2,3,4),areaPixel);
+		matricePixel[1][1]=new Pixel(new ColorRGB(2,3,4),areaPixel);
+		
+		ImmagineRaster immagineRaster=new ImmagineRaster(2,2,3);
+		
+		
+		immagineRaster.setMatricePixel(matricePixel);
+		model.aggiungiImmagineRaster(immagineRaster);
+		model.aggiungiImmagineVettoriali(immagineVettoriale);
+		
+		System.out.println("Le immagini vettoriali attuali sono:" +model.getNumeroImmaginiVettorialiAttuale());
+		
+		
+		PaginaPrincipale view= new PaginaPrincipale();
+		Controller controller=new Controller(view,model);
+		
+		view.setVisible(true);
+		
+	}
+
+}
+
+===== src/View/PaginaPrincipale.java =====
+package View;
+
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.event.ActionListener;
+import java.util.List;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
+
+public class PaginaPrincipale extends JFrame {
+    private static final long serialVersionUID = 1L;
+    
+    private JButton btnStampaImmagineRaster;
+    private JButton btnStampaImmagineVettoriale;
+    private DefaultTableModel tableModel;
+    private JTable tabellaLivelli;
+
+    public PaginaPrincipale() {
+        // 1. Impostazioni di base della finestra
+        super("Gestione Stampante");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        
+        // 2. Pannello principale con un po' di margine interno (padding)
+        JPanel pannelloPrincipale = new JPanel(new BorderLayout(10, 10));
+        pannelloPrincipale.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        // 3. Creazione tabella e modello non editabile
+        String[] colonne = {"Colore Cartuccia", "Livello"};
+        tableModel = new DefaultTableModel(colonne, 0) {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        tabellaLivelli = new JTable(tableModel);
+        JScrollPane scrollPane = new JScrollPane(tabellaLivelli);
+
+        // 4. Creazione bottoni e pannello dedicato per tenerli affiancati in basso
+        JPanel pannelloBottoni = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
+        btnStampaImmagineRaster = new JButton("Stampa immagine raster");
+        btnStampaImmagineVettoriale = new JButton("Stampa immagine vettoriale");
+        pannelloBottoni.add(btnStampaImmagineRaster);
+        pannelloBottoni.add(btnStampaImmagineVettoriale);
+
+        // 5. Aggiunta dei componenti nelle posizioni corrette del BorderLayout
+        pannelloPrincipale.add(scrollPane, BorderLayout.CENTER);
+        pannelloPrincipale.add(pannelloBottoni, BorderLayout.SOUTH);
+
+        // Aggiunta del pannello principale al JFrame
+        setContentPane(pannelloPrincipale);
+
+        // 6. Dimensionamento e posizionamento
+        setSize(500, 300); // Oppure usa pack() se preferisci dimensioni automatiche
+        setLocationRelativeTo(null); // Centra la finestra sullo schermo
+       
+    }
+
+    public void aggiornaTabella(List<Object[]> righe) {
+        tableModel.setRowCount(0);
+        for (Object[] o : righe) {
+            tableModel.addRow(o);
+        }
+    }
+    public void addListenerStampaRaster(ActionListener l) {
+    	btnStampaImmagineRaster.addActionListener(l);
+    }
+    public void addListenerStampaVettoriale(ActionListener l) {
+    	btnStampaImmagineVettoriale.addActionListener(l);
+    }
+
+    // Getter utili per il Controller
+    public JButton getBtnStampaImmagineRaster() {
+        return btnStampaImmagineRaster;
+    }
+
+    public JButton getBtnStampaImmagineVettoriale() {
+        return btnStampaImmagineVettoriale;
+    }
+    
+}
+===== src/model/esercizio/Immagine.java =====
+package model.esercizio;
+
+public abstract class Immagine implements Stampabile{
+	
+
+	public abstract void stampaImmagine();
+	
+}
+
+===== src/model/esercizio/ColoreInsufficenteException.java =====
+package model.esercizio;
+
+public class ColoreInsufficenteException extends RuntimeException{
+	private Color col;
+	private double richiesto;
+	private double attuale;
+
+	public Color getCol() {
+		return col;
+	}
+
+	public void setCol(Color col) {
+		this.col = col;
+	}
+
+	public double getRichiesto() {
+		return richiesto;
+	}
+
+	public void setRichiesto(double richiesto) {
+		this.richiesto = richiesto;
+	}
+
+	public double getAttuale() {
+		return attuale;
+	}
+
+	public void setAttuale(double attuale) {
+		this.attuale = attuale;
+	}
+
+	public static long getSerialversionuid() {
+		return serialVersionUID;
+	}
+
+	private static final long serialVersionUID = 1L;
+
+	public ColoreInsufficenteException(String messaggio) {
+		super(messaggio);
+	}
+	
+	public ColoreInsufficenteException(Color col,  double richiesto,double attuale) {
+		this.col=col;
+		this.richiesto=richiesto;
+		this.attuale=attuale;
+		System.out.println("[ERRORE]:\nLa quantità di "+col.name()+ " richiesta: "+ richiesto +" è troppa, la quantità disponibile è: "+ attuale);
+	}
+}
+
+===== src/model/esercizio/ColorRGB.java =====
+package model.esercizio;
+
+
+public class ColorRGB {
+	private int col[];
+	
+	public ColorRGB(int red, int green, int blue) {
+		col=new int[3];
+		col[Color.RED.ordinal()]=red%256;
+		col[Color.GREEN.ordinal()]=green%256;
+		col[Color.BLUE.ordinal()]=blue%256;
+	}
+	public int getComponent(Color colo) {
+		return col[colo.ordinal()];
+	}
+	public int[] getCol() {
+		return col;
+	}
+	public void setCol(int[] col) {
+		this.col = col;
+	}
+	
+}
+
+===== src/model/esercizio/ImmagineVettoriale.java =====
+package model.esercizio;
+
+
+import java.util.ArrayList;
+import java.util.Comparator;
+
+public class ImmagineVettoriale extends Immagine{
+	private ArrayList<Forma> listaForme;
+	private double coeffProp; // E' il coefficiente di proporzionalità della formula coloreConsumato= coeffProp*AreaTot
+	
+	public ImmagineVettoriale(double coeffProp) {
+		super();
+		listaForme= new ArrayList<>();
+		this.coeffProp=coeffProp;
+	}
+	
+
+	public void aggiungiForma(Forma f) {
+		listaForme.add(f);
+	}
+
+	// IL PARAMETRO PASSATO A QUESTA FUNZIONE E' UN COLORE PRIMARIO: RED, GREEN BLUE
+	public double utilizzoColorePrimario(Color col) {
+		double somma=0;
+		for(Forma f : listaForme) {
+			somma=somma+f.getCol().getComponent(col)*f.area();
+		}
+		return somma*coeffProp;
+	}       
+		
+	public void stampaImmagine() {
+		for(Forma f : listaForme) {
+			System.out.println(listaForme.indexOf(f)+1+") "+ "["+f.getTipo()+ "]"+ "\nArea: "+ f.area() + "\nRed: "+f.getCol().getComponent(Color.RED)+
+								"\nGreen: "+f.getCol().getComponent(Color.GREEN)+
+								"\nBlue: " +f.getCol().getComponent(Color.BLUE));
+		}
+	}
+	
+	public void ordinamentoArea() {
+		Comparator<Forma> comparaPerArea= new Comparator<Forma>(){
+			@Override
+			public int compare(Forma i, Forma j) {
+				return Double.compare(i.area(),j.area());
+			}
+		};
+		listaForme.sort(comparaPerArea);
+	}
+	
+	public void percentualeColoriPrimari() {
+			double utilizzoRosso=utilizzoColorePrimario(Color.RED);
+			double utilizzoVerde=utilizzoColorePrimario(Color.GREEN);
+			double utilizzoBlu=utilizzoColorePrimario(Color.BLUE);
+			double totale=utilizzoRosso+ utilizzoVerde+ utilizzoBlu;
+			System.out.printf("[ROSSO]: %.02f %%\n[VERDE]: %.02f %%\n[BLU]: %.02f %%\n",utilizzoRosso/totale*100,utilizzoVerde/totale*100,utilizzoBlu/totale*100);
+			
+	}
+	
+	public ArrayList<Forma> getListaForme() {
+		return listaForme;
+	}
+
+	public void setListaForme(ArrayList<Forma> listaForme) {
+		this.listaForme = listaForme;
+	}
+	
+	public double getCoeffProp() {
+		return coeffProp;
+	}
+
+	public void setCoeffProp(double coeffProp) {
+		this.coeffProp = coeffProp;
+	}
+
+}
+
+===== src/model/esercizio/ImmagineRaster.java =====
+package model.esercizio;
+
+public class ImmagineRaster extends Immagine{
+	private Pixel[][] matricePixel;
+	private int maxi;
+	private int maxj;
+	private double coeffProp;
+	
+	public ImmagineRaster(int maxi, int maxj ,double coeffProp) {
+		this.maxi=maxi;
+		this.maxj=maxj;
+		this.coeffProp=coeffProp;
+		matricePixel=new Pixel[maxi][maxj];
+	}
+
+	public double utilizzoColorePrimario(Color col) {
+		double somma=0;
+		for(int i=0;i<maxi;i++) {
+			for(int j=0;j<maxj;j++) {
+				somma=somma+matricePixel[i][j].getColore().getComponent(col)*matricePixel[i][j].getAreaPixel();
+			}
+		}
+		return somma*coeffProp;
+	}
+	
+	public void stampaImmagine() {
+		double sommaRosso=0;
+		double sommaVerde=0;
+		double sommaBlu=0;
+		for(int i=0;i<maxi;i++) {
+			for(int j=0;j<maxj;j++) {
+				sommaRosso+= matricePixel[i][j].getColore().getComponent(Color.RED)*matricePixel[i][j].getAreaPixel();
+				sommaVerde+= matricePixel[i][j].getColore().getComponent(Color.GREEN)*matricePixel[i][j].getAreaPixel();
+				sommaBlu+= matricePixel[i][j].getColore().getComponent(Color.BLUE)*matricePixel[i][j].getAreaPixel();
+			}
+		}
+		double areaTotale=sommaRosso+sommaVerde+sommaBlu;
+		System.out.println("Percentuale Rosso: " + sommaRosso/areaTotale*100+"%"+
+						 "\nPercentuale Verde: " +sommaVerde/areaTotale*100+"%"+
+						 "\nPercentuale Blu: " +sommaBlu/areaTotale*100+"%" );
+		
+	}
+	
+
+	public Pixel[][] getMatricePixel() {
+		return matricePixel;
+	}
+
+	public void setMatricePixel(Pixel[][] matricePixel) {
+		this.matricePixel = matricePixel;
+	}
+
+	public int getMaxi() {
+		return maxi;
+	}
+
+	public void setMaxi(int maxi) {
+		this.maxi = maxi;
+	}
+
+	public int getMaxj() {
+		return maxj;
+	}
+
+	public void setMaxj(int maxj) {
+		this.maxj = maxj;
+	}
+	
+	public double getCoeffProp() {
+		return coeffProp;
+	}
+
+	public void setCoeffProp(double coeffProp) {
+		this.coeffProp = coeffProp;
+	}
+
+}
+
+===== src/model/esercizio/Stampabile.java =====
+package model.esercizio;
+
+public interface Stampabile {
+	double utilizzoColorePrimario(Color col);
+
+}
+
+===== src/model/esercizio/Pixel.java =====
+package model.esercizio;
+
+public class Pixel {
+	private ColorRGB colore;
+	private final double areaPixel;
+
+	public ColorRGB getColore() {
+		return colore;
+	}
+
+	public void setColore(ColorRGB colore) {
+		this.colore = colore;
+	}
+
+	public Pixel(ColorRGB colore, double areaPixel) {
+		super();
+		this.colore = colore;
+		this.areaPixel=areaPixel;
+	}
+
+	public double getAreaPixel() {
+		return areaPixel;
+	}
+	
+	
+}
+
+===== src/model/esercizio/Color.java =====
+package model.esercizio;
+
+
+public enum Color {
+	RED,GREEN,BLUE
+
+}
+
+===== src/model/esercizio/Cartuccia.java =====
+package model.esercizio;
+
+public class Cartuccia {
+	private double livello;
+	private Color colore;
+	
+	public Cartuccia(double livello, Color colore) {
+		this.livello=livello;
+		this.colore=colore;
+	}
+
+	public void consumoLivello(double consumo){
+		if(livello<consumo) throw new ColoreInsufficenteException(colore,consumo,livello);
+		livello=livello-consumo;
+
+	}
+
+	public double getLivello() {
+		return livello;
+	}
+
+	public void setLivello(double livello) {
+		this.livello = livello;
+	}
+
+	public Color getColore() {
+		return colore;
+	}
+
+	public void setColore(Color colore) {
+		this.colore = colore;
+	}
+	
+	
+}
+
+===== src/model/esercizio/Stampante.java =====
+package model.esercizio;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class Stampante {
+	private int numeroMaxImmaginiRaster;
+	private int numeroImmaginiRasterAttuale=0;
+	private int numeroMaxImmaginiVettoriali;
+	private int numeroImmaginiVettorialiAttuale=0;
+	private Immagine[] vettoreImmaginiRaster;
+	private Immagine[] vettoreImmaginiVettoriali;
+	private Cartuccia[] vettoreCartucce;
+	
+	public Stampante(int numeroMaxImmaginiRaster,int numeroMaxImmaginiVettoriali, double colR, double colG, double colB ) {
+		this.numeroMaxImmaginiRaster=numeroMaxImmaginiRaster;
+		this.numeroMaxImmaginiVettoriali=numeroMaxImmaginiVettoriali;
+		vettoreCartucce=new Cartuccia[3];
+		vettoreImmaginiRaster=new Immagine[numeroMaxImmaginiRaster];
+		vettoreImmaginiVettoriali= new Immagine[numeroMaxImmaginiVettoriali];
+		inizializzaCartucce(colR,colG,colB);
+	}
+	public void aggiungiImmagineRaster(Immagine img) {
+		if(numeroImmaginiRasterAttuale<numeroMaxImmaginiRaster) {
+			vettoreImmaginiRaster[numeroImmaginiRasterAttuale]=img;
+			numeroImmaginiRasterAttuale++;
+		}
+	}
+	public void aggiungiImmagineVettoriali(Immagine img) {
+		if(numeroImmaginiVettorialiAttuale<numeroMaxImmaginiVettoriali) {
+			vettoreImmaginiVettoriali[numeroImmaginiVettorialiAttuale]=img;
+			numeroImmaginiVettorialiAttuale++;
+		}
+	}
+	public void inizializzaCartucce(double colR, double colG, double colB ) {
+		vettoreCartucce[Color.RED.ordinal()]= new Cartuccia(colR, Color.RED);
+		vettoreCartucce[Color.GREEN.ordinal()]= new Cartuccia(colG, Color.GREEN);
+		vettoreCartucce[Color.BLUE.ordinal()]=new Cartuccia(colB, Color.BLUE);
+	}
+	
+	public void fornireLivelloCartucce() {
+		System.out.println("Il livello delle cartucce è il seguente:");
+		System.out.println("Rosso: "+vettoreCartucce[Color.RED.ordinal()].getLivello()+ 
+						   "\nVerde: "+vettoreCartucce[Color.GREEN.ordinal()].getLivello()+
+						   "\nBlu: "+vettoreCartucce[Color.BLUE.ordinal()].getLivello() );
+	}
+	public double quantoInchiostro(Color col) {
+		return vettoreCartucce[col.ordinal()].getLivello();
+	}
+	public synchronized void stampaImmagineVettoriale() {
+		if(numeroImmaginiVettorialiAttuale>0) {
+			// solo se sono sufficienti tutti e 3 i colori stampo altrimenti no
+			try {
+	            // Simula 30 secondi di stampa (fuori dal synchronized per permettere
+	            // alla GUI di chiamare passaCartucce() DURANTE la stampa!)
+	            Thread.sleep(30000);
+	        } catch (InterruptedException e) {
+	            Thread.currentThread().interrupt();
+	            return;
+	        }
+			boolean flag= true;
+			for(Color c : Color.values()) {
+				if(vettoreCartucce[c.ordinal()].getLivello()<vettoreImmaginiVettoriali[numeroImmaginiVettorialiAttuale-1].utilizzoColorePrimario(c)){
+					flag=false;
+					break;
+				}
+			}
+			if(flag) {
+				for(Color c: Color.values()) {
+					vettoreCartucce[c.ordinal()].setLivello(vettoreCartucce[c.ordinal()].getLivello() - vettoreImmaginiVettoriali[numeroImmaginiVettorialiAttuale-1].utilizzoColorePrimario(c));
+				}
+				numeroImmaginiVettorialiAttuale--;
+			}else {
+				System.out.println("Ricaricare il livello delle cartucce");
+				return;
+			}
+		}else {
+			System.out.println("Non ci sono immagini Vettoriali all'interno della stampante.\n");
+		}
+	}
+	public synchronized void stampaImmagineRaster() {
+		if(numeroImmaginiRasterAttuale>0) {
+			try {
+	            // Simula 30 secondi di stampa (fuori dal synchronized per permettere
+	            // alla GUI di chiamare passaCartucce() DURANTE la stampa!)
+	            Thread.sleep(60000);
+	        } catch (InterruptedException e) {
+	            Thread.currentThread().interrupt();
+	            return;
+	        }
+			// solo se sono sufficienti tutti e 3 i colori stampo altrimenti no
+			boolean flag= true;
+			for(Color c : Color.values()) {
+				if(vettoreCartucce[c.ordinal()].getLivello()<vettoreImmaginiRaster[numeroImmaginiRasterAttuale-1].utilizzoColorePrimario(c)){
+					flag=false;
+					break;
+				}
+			}
+			if(flag) {
+				for(Color c: Color.values()) {
+					vettoreCartucce[c.ordinal()].setLivello(vettoreCartucce[c.ordinal()].getLivello() - vettoreImmaginiRaster[numeroImmaginiRasterAttuale-1].utilizzoColorePrimario(c));
+					numeroImmaginiRasterAttuale--;
+				}
+			}else {
+				System.out.println("Ricaricare il livello delle cartucce");
+				return;
+			}
+		}else {
+			System.out.println("Non ci sono Immagini Raster dentro la stampante\n.");
+		}
+		
+	}
+	public synchronized  List<Object []> passaCartucce() {
+		ArrayList<Object[]> lista=new ArrayList<Object[]>();
+		
+		for(int i=0;i<3;i++) {
+			Object[] stringa=new Object[2];
+			stringa[0]=vettoreCartucce[i].getColore().name();
+			stringa[1]=vettoreCartucce[i].getLivello();
+			lista.add(stringa);
+		}
+		return lista;
+		
+		
+	}
+	public Immagine passaProssimaRaster() {
+		return vettoreImmaginiRaster[numeroImmaginiRasterAttuale-1];
+	}
+	public Immagine passaProssimaVettoriale() {
+		return vettoreImmaginiVettoriali[numeroImmaginiVettorialiAttuale-1];
+	}
+	public void sostituzioneCartuccia(Color col, double quantita) {
+		vettoreCartucce[col.ordinal()].setLivello(quantita);
+	}
+	public int getNumeroMaxImmaginiRaster() {
+		return numeroMaxImmaginiRaster;
+	}
+	public void setNumeroMaxImmaginiRaster(int numeroMaxImmaginiRaster) {
+		this.numeroMaxImmaginiRaster = numeroMaxImmaginiRaster;
+	}
+	public int getNumeroImmaginiRasterAttuale() {
+		return numeroImmaginiRasterAttuale;
+	}
+	public void setNumeroImmaginiRasterAttuale(int numeroImmaginiRasterAttuale) {
+		this.numeroImmaginiRasterAttuale = numeroImmaginiRasterAttuale;
+	}
+	public int getNumeroMaxImmaginiVettoriali() {
+		return numeroMaxImmaginiVettoriali;
+	}
+	public void setNumeroMaxImmaginiVettoriali(int numeroMaxImmaginiVettoriali) {
+		this.numeroMaxImmaginiVettoriali = numeroMaxImmaginiVettoriali;
+	}
+	public int getNumeroImmaginiVettorialiAttuale() {
+		return numeroImmaginiVettorialiAttuale;
+	}
+	public void setNumeroImmaginiVettorialiAttuale(int numeroImmaginiVettorialiAttuale) {
+		this.numeroImmaginiVettorialiAttuale = numeroImmaginiVettorialiAttuale;
+	}
+	public Immagine[] getVettoreImmaginiRaster() {
+		return vettoreImmaginiRaster;
+	}
+	public void setVettoreImmaginiRaster(Immagine[] vettoreImmaginiRaster) {
+		this.vettoreImmaginiRaster = vettoreImmaginiRaster;
+	}
+	public Immagine[] getVettoreImmaginiVettoriali() {
+		return vettoreImmaginiVettoriali;
+	}
+	public void setVettoreImmaginiVettoriali(Immagine[] vettoreImmaginiVettoriali) {
+		this.vettoreImmaginiVettoriali = vettoreImmaginiVettoriali;
+	}
+	public Cartuccia[] getVettoreCartucce() {
+		return vettoreCartucce;
+	}
+	public void setVettoreCartucce(Cartuccia[] vettoreCartucce) {
+		this.vettoreCartucce = vettoreCartucce;
+	}
+	
+	
+}
+
+===== src/model/esercizio/ETipoForme.java =====
+package model.esercizio;
+
+public enum ETipoForme {
+	QUADRATO, RETTANGOLO, CERCHIO;
+}
+
+===== src/model/esercizio/Forma.java =====
+package model.esercizio;
+
+
+public abstract class Forma {
+	private ColorRGB col;
+	private ETipoForme tipo;
+	
+	public Forma(ColorRGB col, ETipoForme tipo) {
+		this.col=col;
+		this.setTipo(tipo);
+	}
+
+	
+
+	public ColorRGB getCol() {
+		return col;
+	}
+
+	public void setCol(ColorRGB col) {
+		this.col = col;
+	}
+	
+	public abstract double area();
+	public abstract double perimetro();
+	
+	public ETipoForme getTipo() {
+		return tipo;
+	}
+	public void setTipo(ETipoForme tipo) {
+		this.tipo = tipo;
+	}
+	
+}
+
+===== src/model/forme/Cerchio.java =====
+package model.forme;
+
+import model.esercizio.ColorRGB;
+import model.esercizio.ETipoForme;
+import model.esercizio.Forma;
+
+public class Cerchio extends Forma {
+	private double raggio;
+	public Cerchio(ColorRGB col, double raggio) {
+		super(col,ETipoForme.CERCHIO);
+		this.raggio=raggio;
+		
+	}
+	
+	@Override
+	public double area() {
+		return (Math.PI*Math.pow(raggio,2));
+	}
+	
+	@Override
+	public double perimetro() {
+		return 2*Math.PI*raggio;
+	}
+	
+	
+	//getter
+	public double getRaggio() {
+		return raggio;
+	}
+	//setter
+	
+	public void setRaggio(double a) {
+		raggio=a;
+	}
+
+}
+
+===== src/model/forme/Quadrato.java =====
+package model.forme;
+
+import model.esercizio.ColorRGB;
+import model.esercizio.ETipoForme;
+import model.esercizio.Forma;
+
+public class Quadrato extends Forma {
+
+	// Variable
+	private double lato;
+	
+	
+	//Behavior
+	
+	
+	public Quadrato(ColorRGB col, double lato)  {
+		super(col,ETipoForme.QUADRATO);
+		this.lato=lato;
+	}
+	@Override
+	public double area() {
+		return Math.pow(lato, 2);
+	}
+	@Override
+	public double perimetro() {
+		return 4*lato;
+	}
+	
+	public double diagonale() {
+		return (Math.sqrt(2*Math.pow(lato,2)));
+	}
+	
+	
+	public double getLato() {
+		return lato;
+	}
+
+	public void setLato(double a) {
+		lato=a;
+	}
+
+}
+
+		
+		
+===== src/model/forme/Rettangolo.java =====
+package model.forme;
+
+import model.esercizio.ColorRGB;
+import model.esercizio.ETipoForme;
+import model.esercizio.Forma;
+
+public class Rettangolo extends Forma{
+	// Variable
+	private double altezza, base;
+	//Behavior
+	 public Rettangolo(ColorRGB col,double a,double b) {
+		super(col,ETipoForme.RETTANGOLO);
+		altezza=a;
+		base=b;
+		
+	}
+	 @Override
+	 public double area() {
+		return altezza*base;
+	}
+	@Override
+	public double perimetro() {
+		return 2*(altezza+base);
+	}
+	
+	public double diagonale() {
+		return (Math.sqrt(Math.pow(altezza,2)+Math.pow(base,2)));
+	}
+	
+	// Facciamo i getter e setter
+	
+	public double getAltezza() {
+		return altezza;
+	}
+	public double getBase() {
+		return base;
+	}
+	public void setAltezza(double a) {
+		altezza=a;
+	}
+	public void setBase(double b) {
+		base=b;
+	}
+}
+
+===== src/Controller/Controller.java =====
+package Controller;
+import View.PaginaPrincipale;
+import model.esercizio.Stampante;
+
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+public class Controller {
+	PaginaPrincipale view;
+	Stampante model;
+	
+	public Controller(PaginaPrincipale view, Stampante model) {
+		this.view=view;
+		this.model=model;
+		
+		this.view.aggiornaTabella(model.passaCartucce());
+		
+		this.view.addListenerStampaRaster(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent a) {
+				new Thread(new Runnable() {
+					@Override
+					public void run() {
+						model.stampaImmagineRaster();
+						view.aggiornaTabella(model.passaCartucce());
+					}
+				}).start();
+				
+				
+			}
+		});
+		
+		this.view.addListenerStampaVettoriale(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent a) {
+				new Thread(new Runnable() {
+					@Override
+					public void run() {
+						model.stampaImmagineVettoriale();
+						view.aggiornaTabella(model.passaCartucce());
+					}
+				}).start();
+				
+			}
+		});
+	}
+	
+}
+		
+	
+
+
+

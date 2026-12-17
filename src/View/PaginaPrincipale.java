@@ -60,7 +60,7 @@ public class PaginaPrincipale extends JFrame {
         // 6. Dimensionamento e posizionamento
         setSize(500, 300); // Oppure usa pack() se preferisci dimensioni automatiche
         setLocationRelativeTo(null); // Centra la finestra sullo schermo
-        setVisible(true);
+       
     }
 
     public void aggiornaTabella(List<Object[]> righe) {
